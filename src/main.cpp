@@ -1,5 +1,7 @@
-#include <iostream> 
+#include <iostream>
 #include <fstream>
+#include <iomanip>
+#include <sstream>
 #include <string>
 #include <vector>
 using namespace std;
@@ -92,6 +94,80 @@ vector<DayRecord> loadDailyStore(const string& dataDir) {
     return records;
 }
 
-int main() {  
+// === T06: Alert Rules & Stable Bubble Sort ===
+struct Alert {
+    int severity; // 3 = HIGH, 2 = MEDIUM
+    string type;
+    string detail;
+    string action;
+};
+
+string formatRate(double value) {
+    ostringstream oss;
+    oss << fixed << setprecision(2) << value;
+    return oss.str();
+}
+
+bool checkInventory(const DayRecord& d, Alert& alert) {
+    if (d.stockout_products <= 3) return false;
+    alert.severity = 3;
+    alert.type = "Inventory Issue";
+    alert.detail = to_string(d.stockout_products) + " products out of stock";
+    alert.action = "Check and restock shelves";
+    return true;
+}
+
+bool checkConversion(const DayRecord& d, Alert& alert) {
+    if (d.visitors <= 0) return false;
+    double conversion = d.orders * 100.0 / d.visitors;
+    if (conversion >= 20.0) return false;
+    alert.severity = 3;
+    alert.type = "Low Conversion";
+    alert.detail = formatRate(conversion) + "% < threshold 20%";
+    alert.action = "Review customer engagement";
+    return true;
+}
+
+bool checkTarget(const DayRecord& d, Alert& alert) {
+    if (d.target_revenue <= 0) return false;
+    double target = d.revenue * 100.0 / d.target_revenue;
+    if (target >= 80.0) return false;
+    alert.severity = 2;
+    alert.type = "Sales Below Target";
+    alert.detail = formatRate(target) + "% < threshold 80%";
+    alert.action = "Add staff support";
+    return true;
+}
+
+void sortAlerts(vector<Alert>& alerts) {
+    int n = static_cast<int>(alerts.size());
+    for (int i = 0; i < n - 1; ++i) {
+        for (int j = 0; j < n - 1 - i; ++j) {
+            if (alerts[j].severity < alerts[j + 1].severity) {
+                Alert temp = alerts[j];
+                alerts[j] = alerts[j + 1];
+                alerts[j + 1] = temp;
+            }
+        }
+    }
+}
+
+vector<Alert> evaluateDay(const DayRecord& d) {
+    vector<Alert> alerts;
+    Alert alert;
+    if (checkInventory(d, alert)) {
+        alerts.push_back(alert);
+    }
+    if (checkConversion(d, alert)) {
+        alerts.push_back(alert);
+    }
+    if (checkTarget(d, alert)) {
+        alerts.push_back(alert);
+    }
+    sortAlerts(alerts);
+    return alerts;
+}
+
+int main() {
     return 0;
 }

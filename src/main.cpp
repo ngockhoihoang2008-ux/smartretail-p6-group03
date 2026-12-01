@@ -1,0 +1,97 @@
+#include <iostream> 
+#include <fstream>
+#include <string>
+#include <vector>
+using namespace std;
+
+struct DayRecord {
+    string date;
+    string store_id;
+    int visitors;
+    int orders;
+    long long revenue;
+    long long target_revenue;
+    int stockout_products;
+};
+// === T04: loadDailyStore ===
+vector<string> splitBycomma(const string& line) {
+    vector<string> cols;
+    size_t start = 0;
+    while (true){
+        size_t comma = line.find(',', start);
+        if (comma == string::npos) {
+            cols.push_back(line.substr(start));
+            break;
+        }
+        cols.push_back(line.substr(start, comma - start));
+        start = comma + 1;
+    }
+    return cols;
+    }
+bool parseNonNegativeLong(const string& text, long long& result) {
+    if (text.empty()) return false;
+    long long value = 0;
+    for (size_t i = 0; i < text.size(); ++i) {
+        if (text[i] < '0' || text[i] > '9') return false;
+        value = value * 10 + (text[i] - '0');}
+
+    result = value;
+    return true;
+    }
+bool isValidDate(const string& date){
+    if(date.size() != 10 || date[4] != '-' || date[7] != '-') return false;
+    long long year=0, month=0, day=0;
+    if(!parseNonNegativeLong(date.substr(0,4), year)) return false;
+    if(!parseNonNegativeLong(date.substr(5,2), month)) return false;
+    if(!parseNonNegativeLong(date.substr(8,2), day)) return false;
+    return (month >= 1 && month <= 12) && (day >= 1 && day <= 31);
+    }
+vector<DayRecord> loadDailyStore(const string& dataDir) {
+    vector<DayRecord> records;
+    string filePath = dataDir + "/daily_store.csv";
+    ifstream file(filePath);
+    if (!file.is_open()) {
+        cerr << "Error opening file: " << filePath << endl;
+        return records;
+    }
+    string line;
+    int lineNumber = 0;
+    while (getline(file, line)) {
+        lineNumber++;
+        if (!line.empty() && line[line.size() - 1] == '\r') {
+            line=line.substr(0, line.size() - 1);
+        }
+        if (lineNumber == 1 || line.empty()) continue;
+        vector<string> cols = splitBycomma(line);
+        if (cols.size() != 7 || cols[0].empty() || cols[1].empty()) {
+            cerr << "Warning at line " << lineNumber << ": Invalid Column\n " << line << endl;
+            continue;
+        }
+        if (!isValidDate(cols[0])) {
+            cerr << "Warning at line " << lineNumber << ": Invalid Date\n " << line << endl;
+            continue;
+        }
+        long long visitors, orders, revenue, target_revenue, stockout_products;
+        bool ok = parseNonNegativeLong(cols[2], visitors) && parseNonNegativeLong(cols[3], orders) &&
+                  parseNonNegativeLong(cols[4], revenue) && parseNonNegativeLong(cols[5], target_revenue) &&
+                  parseNonNegativeLong(cols[6], stockout_products);
+        if (!ok || target_revenue <= 0){
+            cerr << "Warning at line " << lineNumber << ": Invalid Numeric Value\n " << line << endl;
+            continue;
+        }
+        DayRecord rec;
+        rec.date=cols[0];
+        rec.store_id=cols[1];
+        rec.visitors=static_cast<int>(visitors);
+        rec.orders=static_cast<int>(orders);
+        rec.revenue=revenue;
+        rec.target_revenue=target_revenue;
+        rec.stockout_products=static_cast<int>(stockout_products);
+        records.push_back(rec);
+    }
+    return records;
+}
+
+int main() {  
+    return 0;
+}

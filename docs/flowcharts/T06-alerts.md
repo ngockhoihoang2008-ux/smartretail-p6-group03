@@ -1,36 +1,51 @@
-# T06 – Alert Rules, Day Evaluation & Stable Bubble Sort
+# T06 – Kiểm tra 3 luật cảnh báo, đánh giá ngày & Bubble Sort ổn định
 
-- **Assignee:** Nguyễn Quốc Bảo (`lngqb-1107`)
+- **Người làm:** Nguyễn Quốc Bảo (`lngqb-1107`)
 - **Reviewer:** Hoàng Ngọc Khôi (`ngockhoihoang2008-ux`)
-- **Source file:** `src/main.cpp` (`// === T06: Alert Rules & Stable Bubble Sort ===`)
+- **File code:** `src/main.cpp` (đoạn `// === T06: Alert Rules & Stable Bubble Sort ===`)
 
----
+## 1. Mô tả
 
-## 1. Specification (Input / Output)
+### Cấu trúc dữ liệu `Alert`
+- `severity` (`int`): mức độ nghiêm trọng (`3` = `HIGH`, `2` = `MEDIUM`).
+- `type` (`string`): tên loại cảnh báo (`Inventory Issue`, `Low Conversion`, `Sales Below Target`).
+- `detail` (`string`): mô tả chi tiết chỉ số vi phạm so với ngưỡng.
+- `action` (`string`): hành động đề xuất tương ứng (trạng thái chờ duyệt `PENDING` khi in báo cáo).
 
-| Function | Input | Output | Description |
+### Danh sách hàm
+
+| Hàm | Đầu vào | Đầu ra | Ý nghĩa |
 | :--- | :--- | :--- | :--- |
-| `checkInventory(d, alert)` | `d`: `DayRecord`, `alert`: `Alert&` | `bool` (`true` if `d.stockout_products > 3`) | Rule 1 (`HIGH`, `severity = 3`): Inventory Issue |
-| `checkConversion(d, alert)` | `d`: `DayRecord`, `alert`: `Alert&` | `bool` (`true` if `d.visitors > 0` and `conversion < 20.0`) | Rule 2 (`HIGH`, `severity = 3`): Low Conversion (skips when `visitors <= 0`) |
-| `checkTarget(d, alert)` | `d`: `DayRecord`, `alert`: `Alert&` | `bool` (`true` if `d.target_revenue > 0` and `target < 80.0`) | Rule 3 (`MEDIUM`, `severity = 2`): Sales Below Target |
-| `sortAlerts(alerts)` | `alerts`: `vector<Alert>&` | `void` (in-place sorted `alerts`) | Stable Bubble Sort: `HIGH` (`3`) before `MEDIUM` (`2`), preserving rule order on ties |
-| `evaluateDay(d)` | `d`: `DayRecord` | `vector<Alert>` | Evaluates Rules 1 → 2 → 3 in order, then calls `sortAlerts(alerts)` |
+| `formatRate(value)` | `value` (`double`): tỷ lệ % | Chuỗi làm tròn 2 chữ số thập phân (`fixed` + `setprecision(2)`) | Định dạng tỷ lệ % trong `detail` của cảnh báo |
+| `checkInventory(d, alert)` | `d` (`const DayRecord&`), `alert` (`Alert&`) | `true` nếu `d.stockout_products > 3`, ngược lại `false` | Luật 1 (`HIGH`): Cảnh báo hết hàng kệ |
+| `checkConversion(d, alert)` | `d` (`const DayRecord&`), `alert` (`Alert&`) | `true` nếu `d.visitors > 0` và `conversion < 20.0%`, ngược lại `false` | Luật 2 (`HIGH`): Cảnh báo tỷ lệ chuyển đổi thấp |
+| `checkTarget(d, alert)` | `d` (`const DayRecord&`), `alert` (`Alert&`) | `true` nếu `d.target_revenue > 0` và `target < 80.0%`, ngược lại `false` | Luật 3 (`MEDIUM`): Cảnh báo doanh thu dưới mục tiêu |
+| `sortAlerts(alerts)` | `alerts` (`vector<Alert>&`) | Sắp xếp trực tiếp trên `alerts` theo `severity` giảm dần | Bubble sort ổn định: `HIGH` (`3`) trước `MEDIUM` (`2`), cùng mức giữ nguyên thứ tự luật |
+| `evaluateDay(d)` | `d` (`const DayRecord&`) | `vector<Alert>` đã kiểm tra đủ 3 luật và sắp xếp | Hàm lõi sinh danh sách cảnh báo của 1 ngày |
 
 ---
 
-## 2. Flowcharts
+## 2. Flowchart
 
-### 2.1. Core Function: `evaluateDay(d)`
+### 2.1. Hàm lõi `evaluateDay(d)`
 
-![Flowchart T06 - evaluateDay](T06-evaluateDay.drawio.png)
+![Flowchart T06 evaluateDay](T06-evaluateDay.drawio.png)
 
-### 2.2. Alert Rule Functions: `checkInventory`, `checkConversion`, `checkTarget`
+### 2.2. Luật 1 – `checkInventory(d, alert)`
 
-![Flowchart T06 - checkRules](T06-checkRules.drawio.png)
+![Flowchart T06 checkInventory](T06-checkInventory.drawio.png)
 
-### 2.3. Stable Bubble Sort: `sortAlerts(alerts)`
+### 2.3. Luật 2 – `checkConversion(d, alert)`
 
-![Flowchart T06 - sortAlerts](T06-sortAlerts.drawio.png)
+![Flowchart T06 checkConversion](T06-checkConversion.drawio.png)
+
+### 2.4. Luật 3 – `checkTarget(d, alert)`
+
+![Flowchart T06 checkTarget](T06-checkTarget.drawio.png)
+
+### 2.5. Sắp xếp ổn định – `sortAlerts(alerts)`
+
+![Flowchart T06 sortAlerts](T06-sortAlerts.drawio.png)
 
 ---
 
@@ -75,19 +90,30 @@ FUNCTION sortAlerts(alerts):
     FOR i <- 0 TO n - 2 DO
         FOR j <- 0 TO n - 2 - i DO
             IF alerts[j].severity < alerts[j + 1].severity THEN
-                temp          <- alerts[j]
-                alerts[j]     <- alerts[j + 1]
+                temp <- alerts[j]
+                alerts[j] <- alerts[j + 1]
                 alerts[j + 1] <- temp
-    RETURN
 
 FUNCTION evaluateDay(d):
-    alerts <- empty vector
-    IF checkInventory(d, alert) == true THEN
+    alerts <- empty vector<Alert>
+    Alert alert
+    IF checkInventory(d, alert) THEN
         alerts.push_back(alert)
-    IF checkConversion(d, alert) == true THEN
+    IF checkConversion(d, alert) THEN
         alerts.push_back(alert)
-    IF checkTarget(d, alert) == true THEN
+    IF checkTarget(d, alert) THEN
         alerts.push_back(alert)
-    sortAlerts(alerts)
+    CALL sortAlerts(alerts)
     RETURN alerts
 ```
+
+---
+
+## 4. Lưu ý biên và bẫy dữ liệu đã xử lý
+
+- **Biên ngưỡng chính xác (`TC02`):**
+  - `stockout_products == 3` thỏa `<= 3` → trả về `false` (không cảnh báo).
+  - `conversion == 20.0` thỏa `>= 20.0` → trả về `false` (không cảnh báo).
+  - `target == 80.0` thỏa `>= 80.0` → trả về `false` (không cảnh báo).
+- **Tránh chia cho 0 (`TC06`):** Khi `d.visitors <= 0` (cửa hàng đóng cửa), `checkConversion` dừng ngay và trả về `false`, không thực hiện phép chia và không sinh cảnh báo `Low Conversion`.
+- **Tính ổn định của Bubble Sort (`TC07`):** Trong `sortAlerts`, điều kiện đổi chỗ dùng phép so sánh ngặt `alerts[j].severity < alerts[j + 1].severity` (không dùng `<=`), nên hai cảnh báo cùng mức `HIGH` (`severity == 3`) giữ nguyên thứ tự kiểm tra luật (Luật 1 `Inventory Issue` đứng trước Luật 2 `Low Conversion`).

@@ -24,3 +24,30 @@
 ### previousDay
 ![previousDay](../images/T07-previousDay.png)
 
+### computeKPI
+![computeKPI](../images/T07-computeKPI.png)
+
+## 3. Pseudocode
+
+### previousDay
+```
+hàm previousDay(days, idx):
+    nếu idx > 0 thì
+        trả về idx - 1
+    ngược lại
+        trả về -1
+kết thúc hàm
+```
+
+### computeKPI
+```
+hàm computeKPI(d, conversion, hasConversion, target):
+    nếu d.visitors > 0 thì
+        hasConversion = true
+        conversion = d.orders / d.visitors * 100
+    ngược lại
+        hasConversion = false
+        conversion = 0
+    target = d.revenue / d.target_revenue * 100
+kết thúc hàm
+```

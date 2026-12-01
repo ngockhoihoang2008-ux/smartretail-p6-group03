@@ -6,7 +6,7 @@
   1. Hoàng Ngọc Khôi (`ngockhoihoang2008-ux`) - Team Leader
   2. Bảo (`lngqb-1107`)
   3. Long (`adamnguyen443-byte`)
-  4. Hiền (`NguyenThuHien`)
+  4. Hiền (`thuhiennguyen27108-netizen`)
 
 ## 2. Đặc tả bài toán
 - **Input:** Đọc 1 tệp CSV `daily_store.csv` trong thư mục dữ liệu (`data/sample`, `data/full`, `data/edge/empty`, `data/edge/dirty`) gồm các cột: `date, store_id, visitors, orders, revenue, target_revenue, stockout_products`. Tham số dòng lệnh: `p6 <thư_mục_dữ_liệu> [store_id] [date]` (mặc định `store_id = S001`, `date` = ngày mới nhất có dữ liệu của cửa hàng).
@@ -36,8 +36,8 @@ g++ -std=c++17 -Wall -Wextra src/main.cpp -o bin/p6
 ## 6. Task assignment table
 | ID | Task | Function/file | Assignee | Reviewer | Flowchart | PR |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| T01 | Repo skeleton, PR template & README | `.gitignore`, `pull_request_template.md`, `README.md` | Khôi | Bảo | not needed | #1, #2, #3 |
-| T02 | Nạp bộ dữ liệu CSV chuẩn vào thư mục dự án | `data/sample/`, `data/full/`, `data/edge/` | Hiền | Khôi | not needed | |
+| T01 | Repo skeleton, PR template & README | `.gitignore`, `pull_request_template.md`, `README.md` | Khôi | Bảo | not needed | #1, #2, #3, #6 |
+| T02 | Nạp bộ dữ liệu CSV chuẩn vào thư mục dự án | `data/sample/`, `data/full/`, `data/edge/` | Hiền | Khôi | not needed | #8 |
 | T03 | Khai báo cấu trúc dữ liệu (`struct`) & hàm khởi tạo | `struct DayRecord`, `struct Alert` trong `src/main.cpp` | Hiền | Long | yes | |
 | T04 | Đọc `daily_store.csv`, lọc dòng lỗi & cảnh báo `cerr` | `loadDailyStore()` | Khôi | Bảo | yes | #5 |
 | T05 | Lọc theo `store_id` & tìm kiếm nhị phân đệ quy | `filterByStore()`, `findDay()` | Khôi | Long | yes | |

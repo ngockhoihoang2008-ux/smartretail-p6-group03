@@ -2,7 +2,7 @@
 
 - **Người làm:** Nguyễn Quốc Bảo (`lngqb-1107`)
 - **Reviewer:** Hoàng Ngọc Khôi (`ngockhoihoang2008-ux`)
-- **File code:** `src/main.cpp` (đoạn `// === T06: Alert Rules & Stable Bubble Sort ===`)
+- **File code:** `src/main.cpp`
 
 ## 1. Mô tả
 

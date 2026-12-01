@@ -94,9 +94,8 @@ vector<DayRecord> loadDailyStore(const string& dataDir) {
     return records;
 }
 
-// === T06: Alert Rules & Stable Bubble Sort ===
 struct Alert {
-    int severity; // 3 = HIGH, 2 = MEDIUM
+    int severity;
     string type;
     string detail;
     string action;
@@ -166,6 +165,25 @@ vector<Alert> evaluateDay(const DayRecord& d) {
     }
     sortAlerts(alerts);
     return alerts;
+}
+
+int previousDay(const vector<DayRecord>& days, int idx) {
+    if (idx > 0 && idx < static_cast<int>(days.size())) {
+        return idx - 1;
+    } else {
+        return -1;
+    }
+}
+
+void computeKPI(const DayRecord& d, double& conversion, bool& hasConversion, double& target) {
+    if (d.visitors > 0) {
+        hasConversion = true;
+        conversion = d.orders * 100.0 / d.visitors;
+    } else {
+        hasConversion = false;
+        conversion = 0;
+    }
+    target = d.revenue * 100.0 / d.target_revenue;
 }
 
 int main() {

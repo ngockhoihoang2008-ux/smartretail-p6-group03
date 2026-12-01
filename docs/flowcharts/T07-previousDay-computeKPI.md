@@ -32,7 +32,7 @@
 ### previousDay
 ```
 hàm previousDay(days, idx):
-    nếu idx > 0 thì
+    nếu idx > 0 và idx < số phần tử của days thì
         trả về idx - 1
     ngược lại
         trả về -1

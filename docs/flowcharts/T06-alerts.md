@@ -16,7 +16,7 @@
 
 | Hàm | Đầu vào | Đầu ra | Ý nghĩa |
 | :--- | :--- | :--- | :--- |
-| `formatRate(value)` | `value` (`double`): tỷ lệ % | Chuỗi làm tròn 2 chữ số thập phân (`fixed` + `setprecision(2)`) | Định dạng tỷ lệ % trong `detail` của cảnh báo |
+| `formatRate(value)` | `value` (`double`): tỷ lệ % | Chuỗi làm tròn 2 chữ số thập phân (ví dụ: `15.00`) | Định dạng tỷ lệ % trong `detail` của cảnh báo |
 | `checkInventory(d, alert)` | `d` (`const DayRecord&`), `alert` (`Alert&`) | `true` nếu `d.stockout_products > 3`, ngược lại `false` | Luật 1 (`HIGH`): Cảnh báo hết hàng kệ |
 | `checkConversion(d, alert)` | `d` (`const DayRecord&`), `alert` (`Alert&`) | `true` nếu `d.visitors > 0` và `conversion < 20.0%`, ngược lại `false` | Luật 2 (`HIGH`): Cảnh báo tỷ lệ chuyển đổi thấp |
 | `checkTarget(d, alert)` | `d` (`const DayRecord&`), `alert` (`Alert&`) | `true` nếu `d.target_revenue > 0` và `target < 80.0%`, ngược lại `false` | Luật 3 (`MEDIUM`): Cảnh báo doanh thu dưới mục tiêu |

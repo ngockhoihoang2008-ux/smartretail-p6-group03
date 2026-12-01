@@ -1,7 +1,5 @@
-#include <iostream>
+#include <iostream> 
 #include <fstream>
-#include <iomanip>
-#include <sstream>
 #include <string>
 #include <vector>
 using namespace std;
@@ -102,9 +100,13 @@ struct Alert {
 };
 
 string formatRate(double value) {
-    ostringstream oss;
-    oss << fixed << setprecision(2) << value;
-    return oss.str();
+    long long scaled = static_cast<long long>(value * 100.0 + 0.5);
+    long long whole = scaled / 100;
+    long long frac = scaled % 100;
+    if (frac < 10) {
+        return to_string(whole) + ".0" + to_string(frac);
+    }
+    return to_string(whole) + "." + to_string(frac);
 }
 
 bool checkInventory(const DayRecord& d, Alert& alert) {
@@ -168,13 +170,15 @@ vector<Alert> evaluateDay(const DayRecord& d) {
 }
 
 int previousDay(const vector<DayRecord>& days, int idx) {
-    if (idx > 0 && idx < static_cast<int>(days.size())) {
-        return idx - 1;
-    } else {
-        return -1;
-    }
+   if (idx > 0 && idx < static_cast<int>(days.size())) {
+         return idx - 1;
+   } else{
+            return -1;
+   }
 }
-
+int main() {  
+    return 0;
+}
 void computeKPI(const DayRecord& d, double& conversion, bool& hasConversion, double& target) {
     if (d.visitors > 0) {
         hasConversion = true;
@@ -184,8 +188,4 @@ void computeKPI(const DayRecord& d, double& conversion, bool& hasConversion, dou
         conversion = 0;
     }
     target = d.revenue * 100.0 / d.target_revenue;
-}
-
-int main() {
-    return 0;
 }

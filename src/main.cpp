@@ -92,6 +92,23 @@ vector<DayRecord> loadDailyStore(const string& dataDir) {
     return records;
 }
 
+int previousDay(const vector<DayRecord>& days, int idx) {
+   if (idx > 0 && idx < static_cast<int>(days.size())) {
+         return idx - 1;
+   } else{
+            return -1;
+   }
+}
 int main() {  
     return 0;
+}
+void computeKPI(const DayRecord& d, double& conversion, bool& hasConversion, double& target) {
+    if (d.visitors > 0) {
+        hasConversion = true;
+        conversion = d.orders * 100.0 / d.visitors;
+    } else {
+        hasConversion = false;
+        conversion = 0;
+    }
+    target = d.revenue * 100.0 / d.target_revenue;
 }

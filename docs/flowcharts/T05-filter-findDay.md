@@ -47,3 +47,7 @@ FUNCTION binarySearchDay(days, targetDate, left, right):
 FUNCTION findDay(days, targetDate):
     RETURN binarySearchDay(days, targetDate, 0, days.size() - 1)
 ```
+
+## 4. Gia dinh (Assumptions)
+- Moi cua hang (`store_id`) co toi da 1 ban ghi hop le cho moi ngay (`date`) trong `daily_store.csv` (da kiem tra tren toan bo `data/sample`, `data/full`, `data/edge/empty`, `data/edge/dirty`).
+- `filterByStore()` sap xep on dinh tang dan theo chuoi `YYYY-MM-DD`, va `binarySearchDay()` tim kiem nhi phan de quy O(log n) tren danh sach ngay duy nhat nay; tra ve `-1` khi danh sach rong hoac khong tim thay ngay.

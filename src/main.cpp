@@ -92,6 +92,45 @@ vector<DayRecord> loadDailyStore(const string& dataDir) {
     return records;
 }
 
+// === T05: filterByStore & findDay ===
+vector<DayRecord> filterByStore(const vector<DayRecord>& records, const string& storeId) {
+    vector<DayRecord> storeDays;
+    for (size_t i = 0; i < records.size(); ++i) {
+        if (records[i].store_id == storeId) {
+            storeDays.push_back(records[i]);
+        }
+    }
+    int n = static_cast<int>(storeDays.size());
+    for (int i = 0; i < n - 1; ++i) {
+        for (int j = 0; j < n - 1 - i; ++j) {
+            if (storeDays[j].date > storeDays[j + 1].date) {
+                DayRecord temp = storeDays[j];
+                storeDays[j] = storeDays[j + 1];
+                storeDays[j + 1] = temp;
+            }
+        }
+    }
+    return storeDays;
+}
+
+int binarySearchDay(const vector<DayRecord>& days, const string& targetDate, int left, int right) {
+    if (left > right) {
+        return -1;
+    }
+    int mid = left + (right - left) / 2;
+    if (days[mid].date == targetDate) {
+        return mid;
+    }
+    if (days[mid].date < targetDate) {
+        return binarySearchDay(days, targetDate, mid + 1, right);
+    }
+    return binarySearchDay(days, targetDate, left, mid - 1);
+}
+
+int findDay(const vector<DayRecord>& days, const string& targetDate) {
+    return binarySearchDay(days, targetDate, 0, static_cast<int>(days.size()) - 1);
+}
+
 struct Alert {
     int severity;
     string type;

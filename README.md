@@ -42,7 +42,7 @@ g++ -std=c++17 -Wall -Wextra src/main.cpp -o bin/p6
 | T04 | Đọc `daily_store.csv`, lọc dòng lỗi & cảnh báo `cerr` | `loadDailyStore()` | Khôi | Bảo | yes | #5 |
 | T05 | Lọc theo `store_id` & tìm kiếm nhị phân đệ quy | `filterByStore()`, `findDay()` | Khôi | Long | yes | |
 | T06 | **Hàm lõi:** Kiểm tra 3 luật cảnh báo, đánh giá ngày & Bubble Sort ổn định | `checkInventory()`, `checkConversion()`, `checkTarget()`, `evaluateDay()`, `sortAlerts()` | Bảo | Khôi | yes | #7 |
-| T07 | Tìm ngày liền trước & tính KPI (`Conversion`, `Target`) | `previousDay()`, `computeKPI()` | Long | Khôi | yes | #4 |
+| T07 | Tìm ngày liền trước & tính KPI (`Conversion`, `Target`) | `previousDay()`, `computeKPI()` | Long | Khôi | yes | #4, #13, #14 |
 | T08 | In báo cáo ngày (`DAILY STORE REPORT`, `ALERTS`, `ACTIONS`) | `printReport()` | Long | Bảo | yes | |
 | T09 | In bảng xu hướng mọi ngày (`TREND`) & thống kê (`SUMMARY`) | `printTrend()`, `printSummary()` | Bảo | Hiền | yes | |
 | T10 | Ghép luồng chính `main()` & kiểm tra tham số dòng lệnh | `main()` trong `src/main.cpp` | Khôi | Bảo | yes | |

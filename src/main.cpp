@@ -92,6 +92,100 @@ vector<DayRecord> loadDailyStore(const string& dataDir) {
     return records;
 }
 
+struct Alert {
+    int severity;
+    string type;
+    string detail;
+    string action;
+};
+
+string formatRate(double value) {
+    long long scaled = static_cast<long long>(value * 100.0 + 0.5);
+    long long whole = scaled / 100;
+    long long frac = scaled % 100;
+    if (frac < 10) {
+        return to_string(whole) + ".0" + to_string(frac);
+    }
+    return to_string(whole) + "." + to_string(frac);
+}
+
+bool checkInventory(const DayRecord& d, Alert& alert) {
+    if (d.stockout_products <= 3) return false;
+    alert.severity = 3;
+    alert.type = "Inventory Issue";
+    alert.detail = to_string(d.stockout_products) + " products out of stock";
+    alert.action = "Check and restock shelves";
+    return true;
+}
+
+bool checkConversion(const DayRecord& d, Alert& alert) {
+    if (d.visitors <= 0) return false;
+    double conversion = d.orders * 100.0 / d.visitors;
+    if (conversion >= 20.0) return false;
+    alert.severity = 3;
+    alert.type = "Low Conversion";
+    alert.detail = formatRate(conversion) + "% < threshold 20%";
+    alert.action = "Review customer engagement";
+    return true;
+}
+
+bool checkTarget(const DayRecord& d, Alert& alert) {
+    if (d.target_revenue <= 0) return false;
+    double target = d.revenue * 100.0 / d.target_revenue;
+    if (target >= 80.0) return false;
+    alert.severity = 2;
+    alert.type = "Sales Below Target";
+    alert.detail = formatRate(target) + "% < threshold 80%";
+    alert.action = "Add staff support";
+    return true;
+}
+
+void sortAlerts(vector<Alert>& alerts) {
+    int n = static_cast<int>(alerts.size());
+    for (int i = 0; i < n - 1; ++i) {
+        for (int j = 0; j < n - 1 - i; ++j) {
+            if (alerts[j].severity < alerts[j + 1].severity) {
+                Alert temp = alerts[j];
+                alerts[j] = alerts[j + 1];
+                alerts[j + 1] = temp;
+            }
+        }
+    }
+}
+
+vector<Alert> evaluateDay(const DayRecord& d) {
+    vector<Alert> alerts;
+    Alert alert;
+    if (checkInventory(d, alert)) {
+        alerts.push_back(alert);
+    }
+    if (checkConversion(d, alert)) {
+        alerts.push_back(alert);
+    }
+    if (checkTarget(d, alert)) {
+        alerts.push_back(alert);
+    }
+    sortAlerts(alerts);
+    return alerts;
+}
+
+int previousDay(const vector<DayRecord>& days, int idx) {
+   if (idx > 0 && idx < static_cast<int>(days.size())) {
+         return idx - 1;
+   } else{
+            return -1;
+   }
+}
 int main() {  
     return 0;
+}
+void computeKPI(const DayRecord& d, double& conversion, bool& hasConversion, double& target) {
+    if (d.visitors > 0) {
+        hasConversion = true;
+        conversion = d.orders * 100.0 / d.visitors;
+    } else {
+        hasConversion = false;
+        conversion = 0;
+    }
+    target = d.revenue * 100.0 / d.target_revenue;
 }

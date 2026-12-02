@@ -14,7 +14,7 @@ struct DayRecord {
     int stockout_products;
 };
 // === T03: struct Alert
-struct Alert (
+struct Alert {
     int severity;
     string type;
     string detail;

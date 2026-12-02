@@ -13,6 +13,13 @@ struct DayRecord {
     long long target_revenue;
     int stockout_products;
 };
+// === T03: struct Alert
+struct Alert (
+    int severity;
+    string type;
+    string detail;
+    string action;
+};
 // === T04: loadDailyStore ===
 vector<string> splitBycomma(const string& line) {
     vector<string> cols;

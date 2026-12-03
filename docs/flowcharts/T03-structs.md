@@ -12,7 +12,8 @@ Output: d (DayRecord) or a (Alert) da gan du cac truong
 2.Flowchart create Alert
 ![Flowchart T03 - createAlert](T03-createAlert.drawio.png)
 
-Pseudocode
+3.Pseudocode
+```text
 STRUCT DayRecord
     date              : string
     store_id          : string
@@ -52,3 +53,4 @@ FUNCTION createAlert(severity, type, detail, action)
     SET a.action   = action
     RETURN a
 END FUNCTION
+```

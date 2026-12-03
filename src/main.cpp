@@ -19,9 +19,9 @@ struct Alert {
     string detail;
     string action;
 };
-DayRecord createDayRecord(const string& date, const string& store_id, int visitors, int orders, long long revenue, long long targer_revenue, int stockout_products){
+DayRecord createDayRecord(const string& date, const string& store_id, int visitors, int orders, long long revenue, long long target_revenue, int stockout_products){
     DayRecord d;
-    d.date = date
+    d.date = date;
     d.store_id = store_id;
     d.visitors = visitors;
     d.orders = orders;

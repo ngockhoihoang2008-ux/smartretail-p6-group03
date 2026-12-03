@@ -38,7 +38,7 @@ g++ -std=c++17 -Wall -Wextra src/main.cpp -o bin/p6
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | T01 | Repo skeleton, PR template & README | `.gitignore`, `pull_request_template.md`, `README.md` | Khôi | Bảo | not needed | #1, #2, #3, #6, #9 |
 | T02 | Nạp bộ dữ liệu CSV chuẩn vào thư mục dự án | `data/sample/`, `data/full/`, `data/edge/` | Hiền | Khôi | not needed | #8 |
-| T03 | Khai báo cấu trúc dữ liệu (`struct`) & hàm khởi tạo | `struct DayRecord`, `struct Alert` trong `src/main.cpp` | Hiền | Long | yes | #15, #17 |
+| T03 | Khai báo cấu trúc dữ liệu (`struct`) & hàm khởi tạo | `struct DayRecord`, `struct Alert` trong `src/main.cpp` | Hiền | Long | yes | #8, #15, #17, #19, #20, #21, #22, #23 |
 | T04 | Đọc `daily_store.csv`, lọc dòng lỗi & cảnh báo `cerr` | `loadDailyStore()` | Khôi | Bảo | yes | #5, #11 |
 | T05 | Lọc theo `store_id` & tìm kiếm nhị phân đệ quy | `filterByStore()`, `findDay()` | Khôi | Long | yes | #12 |
 | T06 | **Hàm lõi:** Kiểm tra 3 luật cảnh báo, đánh giá ngày & Bubble Sort ổn định | `checkInventory()`, `checkConversion()`, `checkTarget()`, `evaluateDay()`, `sortAlerts()` | Bảo | Khôi | yes | #7 |

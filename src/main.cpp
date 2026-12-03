@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 using namespace std;
-
+// === T03: struct DayRecord, struct Alert ===
 struct DayRecord {
     string date;
     string store_id;
@@ -13,7 +13,6 @@ struct DayRecord {
     long long target_revenue;
     int stockout_products;
 };
-// === T03: struct Alert
 struct Alert {
     int severity;
     string type;

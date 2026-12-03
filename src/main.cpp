@@ -4,6 +4,7 @@
 #include <vector>
 using namespace std;
 
+// === T03: createDayRecord, createAlert ===
 struct DayRecord {
     string date;
     string store_id;
@@ -13,6 +14,32 @@ struct DayRecord {
     long long target_revenue;
     int stockout_products;
 };
+
+DayRecord createDayRecord(const string& date, const string& store_id, int visitors, int orders, long long revenue, long long target_revenue, int stockout_products){
+    DayRecord d;
+    d.date = date;
+    d.store_id = store_id;
+    d.visitors = visitors;
+    d.orders = orders;
+    d.revenue = revenue;
+    d.target_revenue = target_revenue;
+    d.stockout_products = stockout_products;
+    return d;
+}
+struct Alert {
+    int severity;
+    string type;
+    string detail;
+    string action;
+};
+Alert createAlert(int severity, const string& type, const string& detail, const string& action){
+    Alert a;
+    a.severity = severity;
+    a.type = type;
+    a.detail = detail;
+    a.action = action;
+    return a;
+}
 // === T04: loadDailyStore ===
 vector<string> splitBycomma(const string& line) {
     vector<string> cols;
@@ -130,13 +157,6 @@ int binarySearchDay(const vector<DayRecord>& days, const string& targetDate, int
 int findDay(const vector<DayRecord>& days, const string& targetDate) {
     return binarySearchDay(days, targetDate, 0, static_cast<int>(days.size()) - 1);
 }
-
-struct Alert {
-    int severity;
-    string type;
-    string detail;
-    string action;
-};
 
 string formatRate(double value) {
     long long scaled = static_cast<long long>(value * 100.0 + 0.5);

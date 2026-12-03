@@ -47,7 +47,7 @@ g++ -std=c++17 -Wall -Wextra src/main.cpp -o bin/p6
 | T09 | In bảng xu hướng mọi ngày (`TREND`) & thống kê (`SUMMARY`) | `printTrend()`, `printSummary()` | Bảo | Hiền | yes | |
 | T10 | Ghép luồng chính `main()` & kiểm tra tham số dòng lệnh | `main()` trong `src/main.cpp` | Khôi | Bảo | yes | |
 | T11 | Bộ kiểm thử bắt buộc `TC01–TC07` & dữ liệu `expected/` | `tests/test_cases.md`, `tests/expected/` | Long | Hiền | not needed | |
-| T12 | Tài liệu kiến trúc tổng thể, sơ đồ hàm & thuật toán | `docs/architecture.md` | Bảo | Khôi | not needed | |
+| T12 | Tài liệu kiến trúc tổng thể, sơ đồ hàm & thuật toán | `docs/architecture.md` | Bảo | Khôi | not needed | #18 |
 | T13 | Thiết kế slide thuyết trình nhóm (tối đa 10 trang) | `docs/slides.pdf` | Hiền | Khôi | not needed | |
 
 

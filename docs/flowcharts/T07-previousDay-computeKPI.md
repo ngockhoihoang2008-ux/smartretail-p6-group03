@@ -6,94 +6,54 @@
 
 ## 1. Mô tả
 
-| Hàm | Đầu vào | Đầu ra | Ý nghĩa |
-| :--- | :--- | :--- | :--- |
-| `previousDay(days, idx)` | `days`: danh sách ngày của 1 cửa hàng (đã sắp xếp tăng dần theo ngày); `idx`: vị trí ngày được chọn | Vị trí ngày có dữ liệu liền trước, hoặc `-1` nếu không có | Dùng để so sánh tăng/giảm |
-| `computeKPI(d, conversion, hasConversion, target)` | `d`: 1 bản ghi `DayRecord` | `conversion` (%), `hasConversion` (true/false), `target` (%) | Tính 2 chỉ số KPI |
+### previousDay(days, idx)
+- Đầu vào: "days" là danh sách ngày có dữ liệu hợp lệ của cửa hàng, đã được xếp theo thứ tự từ cũ đến mới; "idx" là vị trí của ngày được chọn.
+- Đầu ra: vị trí của ngày có dữ liệu liền trước, hoặc -1 nếu không có.
+- Ý nghĩa: dùng để so sánh sự tăng giảm của các ngày với nhau.
 
-Công thức:
-- `Conversion = orders / visitors * 100%` — nếu `visitors == 0` (cửa hàng đóng cửa) thì **không chia**, `hasConversion = false`, khi in hiển thị `n/a`.
-- `Target achievement = revenue / target_revenue * 100%` — `target_revenue = 0` đã bị loại ở T04 nên luôn chia được.
-- Mức tăng/giảm = KPI ngày được chọn − KPI ngày liền trước (đơn vị: điểm %). Không có ngày liền trước, hoặc 1 trong 2 ngày có conversion `n/a` → không so sánh conversion.
+### computeKPI(d, conversion, hasConversion, target)
+- Đầu vào: d là dữ liệu của 1 ngày trong file, chứa thông tin về cửa hàng như cửa hàng nào, vào ngày mấy, có bao nhiêu khách vào, có bao nhiêu đơn hàng, doanh thu được bao nhiêu, doanh thu mục tiêu, số sản phẩm hết hàng.
+- Đầu ra:
+  - conversion: tỉ lệ khách hàng có mua hàng trong ngày, tính theo công thức: số đơn hàng * 100.0 / số khách vào
+  - hasConversion: kiểm tra xem có tính được conversion không. Được thì TRUE, không được thì FALSE (FALSE là trường hợp không có khách).
+  - target: doanh thu đạt bao nhiêu % so với chỉ tiêu, tính bằng cách: tiền bán được * 100.0 / tiền mục tiêu
+- Ý nghĩa: tính 2 chỉ số KPI của 1 ngày để in báo cáo và so sánh với ngày trước.
 
 ## 2. Flowchart
 
-### 2.1. previousDay()
+### previousDay
+![previousDay](T07-previousDay.drawio.png)
 
-```mermaid
-flowchart TD
-    A([Bắt đầu previousDay]) --> B{"idx > 0 ?"}
-    B -- Có --> C["Trả về idx - 1"]
-    B -- Không --> D["Trả về -1 (không có ngày liền trước)"]
-    C --> E([Kết thúc])
-    D --> E
-```
-
-### 2.2. computeKPI()
-
-```mermaid
-flowchart TD
-    A([Bắt đầu computeKPI]) --> B{"d.visitors == 0 ?"}
-    B -- Có --> C["hasConversion = false<br/>conversion = 0"]
-    B -- Không --> D["hasConversion = true<br/>conversion = orders * 100.0 / visitors"]
-    C --> E["target = revenue * 100.0 / target_revenue"]
-    D --> E
-    E --> F([Kết thúc])
-```
-
-### 2.3. So sánh với ngày liền trước (dùng 2 hàm trên)
-
-```mermaid
-flowchart TD
-    A([Bắt đầu]) --> B["computeKPI(ngày được chọn)"]
-    B --> C["p = previousDay(days, idx)"]
-    C --> D{"p == -1 ?"}
-    D -- Có --> E["Không so sánh (in: không có ngày trước)"]
-    D -- Không --> F["computeKPI(days[p])"]
-    F --> G["deltaTarget = target - targetTruoc"]
-    G --> H{"Cả 2 ngày đều có conversion ?"}
-    H -- Có --> I["deltaConv = conversion - conversionTruoc"]
-    H -- Không --> J["deltaConv = n/a"]
-    E --> K([Kết thúc])
-    I --> K
-    J --> K
-```
+### computeKPI
+![computeKPI](T07-computeKPI.drawio.png)
 
 ## 3. Pseudocode
 
+### previousDay
 ```
-HÀM previousDay(days, idx):
-    NẾU idx > 0 THÌ
-        TRẢ VỀ idx - 1
-    NGƯỢC LẠI
-        TRẢ VỀ -1
-KẾT THÚC HÀM
+hàm previousDay(days, idx):
+    nếu idx > 0 và idx < số phần tử của days thì
+        trả về idx - 1
+    ngược lại
+        trả về -1
+kết thúc hàm
+```
 
-HÀM computeKPI(d, conversion, hasConversion, target):
-    NẾU d.visitors == 0 THÌ
-        hasConversion ← false
-        conversion ← 0
-    NGƯỢC LẠI
-        hasConversion ← true
-        conversion ← d.orders * 100.0 / d.visitors
-    target ← d.revenue * 100.0 / d.target_revenue
-KẾT THÚC HÀM
-
-// So sánh với ngày liền trước
-computeKPI(days[idx], conv, hasConv, target)
-p ← previousDay(days, idx)
-NẾU p == -1 THÌ
-    ghi nhận: không có ngày liền trước
-NGƯỢC LẠI
-    computeKPI(days[p], convTruoc, hasConvTruoc, targetTruoc)
-    deltaTarget ← target - targetTruoc
-    NẾU hasConv VÀ hasConvTruoc THÌ
-        deltaConv ← conv - convTruoc
-    NGƯỢC LẠI
-        deltaConv ← n/a
+### computeKPI
+```
+hàm computeKPI(d, conversion, hasConversion, target):
+    nếu d.visitors > 0 thì
+        hasConversion = true
+        conversion = d.orders * 100.0 / d.visitors
+    ngược lại
+        hasConversion = false
+        conversion = 0
+    target = d.revenue * 100.0 / d.target_revenue
+kết thúc hàm
 ```
 
 ## 4. Giả định
 
 - `days` chỉ chứa các dòng hợp lệ của 1 cửa hàng (đã lọc ở T04, T05) và đã sắp xếp tăng dần theo ngày, nên "ngày có dữ liệu liền trước" chính là phần tử đứng ngay trước.
-- Nhân `100.0` trước khi chia để tránh phép chia nguyên của C++.
+- Nhân `100.0` trước khi chia để C++ tính bằng số thực, tránh phép chia nguyên làm mất phần thập phân.
+- Dòng có `target_revenue <= 0` đã bị loại ở `loadDailyStore()` (T04), nên phép tính `target` không chia cho 0.

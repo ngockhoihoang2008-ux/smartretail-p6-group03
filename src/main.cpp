@@ -188,16 +188,15 @@ vector<Alert> evaluateDay(const DayRecord& d) {
     return alerts;
 }
 
+// === T07: previousDay, computeKPI ===
 int previousDay(const vector<DayRecord>& days, int idx) {
-   if (idx > 0 && idx < static_cast<int>(days.size())) {
-         return idx - 1;
-   } else{
-            return -1;
-   }
+    if (idx > 0 && idx < static_cast<int>(days.size())) {
+        return idx - 1;
+    } else {
+        return -1;
+    }
 }
-int main() {  
-    return 0;
-}
+
 void computeKPI(const DayRecord& d, double& conversion, bool& hasConversion, double& target) {
     if (d.visitors > 0) {
         hasConversion = true;
@@ -207,4 +206,8 @@ void computeKPI(const DayRecord& d, double& conversion, bool& hasConversion, dou
         conversion = 0;
     }
     target = d.revenue * 100.0 / d.target_revenue;
+}
+
+int main() {
+    return 0;
 }

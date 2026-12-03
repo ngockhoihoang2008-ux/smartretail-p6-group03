@@ -11,24 +11,17 @@
 
 ### 1.1. Sơ đồ luồng xử lý tổng thể (End-to-End Pipeline)
 
-Chương trình hoạt động theo mô hình đường ống tuần tự (sequential pipeline) gồm 5 giai đoạn rõ ràng từ đọc tham số dòng lệnh, nạp & lọc dữ liệu CSV, truy vấn cửa hàng/ngày, tính toán KPI & đánh giá cảnh báo cho tới kết xuất báo cáo:
+Chương trình hoạt động theo mô hình đường ống tuần tự (sequential pipeline) gồm 6 bước rõ ràng từ đọc tham số dòng lệnh, nạp & lọc dữ liệu CSV, truy vấn cửa hàng/ngày, tính toán KPI & đánh giá cảnh báo cho tới kết xuất báo cáo:
 
-```mermaid
-flowchart TD
-    A["1. Nhận tham số CLI: p6 data_dir [store_id] [date]"] --> B["2. Nạp & kiểm lỗi CSV: loadDailyStore(dataDir) (T04)"]
-    B --> C["3. Lọc theo cửa hàng & sắp xếp ngày: filterByStore(records, storeId) (T05)"]
-    C --> D{"Cửa hàng có dữ liệu hợp lệ?"}
-    D -- "Không" --> E["In thông báo ra cerr & kết thúc an toàn"]
-    D -- "Có" --> F["4. Xác định ngày cần xem: mặc định ngày cuối hoặc findDay(days, date) đệ quy (T05)"]
-    F --> G{"Tìm thấy ngày?"}
-    G -- "Không (-1)" --> E
-    G -- "Có (idx)" --> H["5a. Tính KPI & so sánh ngày liền trước: previousDay() + computeKPI() (T07)"]
-    G -- "Có (idx)" --> I["5b. Kiểm tra 3 luật cảnh báo & Bubble Sort ổn định: evaluateDay() (T06)"]
-    H --> J["6a. In báo cáo ngày: DAILY STORE REPORT + ALERTS + RECOMMENDED ACTIONS (T08)"]
-    I --> J
-    J --> K["6b. Duyệt toàn bộ ngày của cửa hàng: In bảng TREND & thống kê SUMMARY (T09)"]
-    K --> L(["Kết thúc chương trình (return 0)"])
-```
+![Sơ đồ luồng xử lý tổng thể](images/T12-overall-flow.drawio.png)
+
+**Tóm tắt các bước thực thi tuần tự:**
+1. **Nhận tham số CLI (`T10`):** Đọc `<data_dir> [store_id] [date]` (mặc định `store_id = "S001"`, `date` = ngày mới nhất của cửa hàng).
+2. **Nạp & lọc dòng lỗi CSV (`T04`):** `loadDailyStore(dataDir)` đọc `daily_store.csv`, bỏ qua dòng sai và ghi cảnh báo kèm số dòng ra `cerr`.
+3. **Lọc cửa hàng & sắp xếp ngày (`T05`):** `filterByStore(records, storeId)` trích xuất dữ liệu của cửa hàng và sắp xếp tăng dần theo `date` bằng Bubble Sort. Nếu danh sách rỗng thì báo lỗi ra `cerr` và dừng.
+4. **Xác định ngày cần báo cáo (`T05`):** Lấy phần tử cuối (nếu không truyền `date`) hoặc tìm kiếm nhị phân đệ quy `findDay(days, date)`. Nếu trả về `-1` thì báo lỗi ra `cerr` và dừng.
+5. **Tính KPI & đánh giá cảnh báo (`T07` & `T06`):** `previousDay()` tìm ngày liền trước, `computeKPI()` tính `conversion` và `target`, còn `evaluateDay()` kiểm tra 3 luật cảnh báo và sắp xếp ổn định bằng `sortAlerts()`.
+6. **Kết xuất báo cáo (`T08` & `T09`):** `printReport()` in báo cáo ngày + cảnh báo + hành động `PENDING`; `printTrend()` và `printSummary()` duyệt toàn bộ chuỗi ngày để in bảng xu hướng và tổng kết.
 
 ### 1.2. Danh mục tài liệu Flowchart & Pseudocode chi tiết
 
@@ -51,39 +44,34 @@ Toàn bộ sơ đồ khối (`.drawio.png`) và mã giả của các mô-đun c�
 
 ### 2.1. Sơ đồ phân rã hàm từ `main()`
 
-```mermaid
-flowchart LR
-    MAIN["main(argc, argv) (T10)"]
+![Sơ đồ cây gọi hàm dự kiến](images/T12-call-tree.drawio.png)
 
-    MAIN --> LOAD["loadDailyStore(dataDir) (T04)"]
-    LOAD --> SPLIT["splitBycomma(line)"]
-    LOAD --> VDATE["isValidDate(date)"]
-    VDATE --> PARSE1["parseNonNegativeLong(text, result)"]
-    LOAD --> PARSE2["parseNonNegativeLong(text, result)"]
-
-    MAIN --> FILTER["filterByStore(records, storeId) (T05)"]
-    MAIN --> FIND["findDay(days, targetDate) (T05)"]
-    FIND --> BSEARCH["binarySearchDay(days, targetDate, left, right) (Đệ quy)"]
-
-    MAIN --> REPORT["printReport(days, idx) (T08 - dự kiến)"]
-    REPORT --> PREV["previousDay(days, idx) (T07)"]
-    REPORT --> KPI1["computeKPI(d, conv, hasConv, target) (T07)"]
-    REPORT --> EVAL1["evaluateDay(d) (T06)"]
-
-    EVAL1 --> CINV["checkInventory(d, alert)"]
-    EVAL1 --> CCONV["checkConversion(d, alert)"]
-    CCONV --> FRATE1["formatRate(value)"]
-    EVAL1 --> CTARG["checkTarget(d, alert)"]
-    CTARG --> FRATE2["formatRate(value)"]
-    EVAL1 --> SORTA["sortAlerts(alerts)"]
-
-    MAIN --> TREND["printTrend(days) (T09 - dự kiến)"]
-    TREND --> KPI2["computeKPI(...) (T07)"]
-    TREND --> EVAL2["evaluateDay(...) (T06)"]
-
-    MAIN --> SUMM["printSummary(days) (T09 - dự kiến)"]
-    SUMM --> KPI3["computeKPI(...) (T07)"]
-    SUMM --> EVAL3["evaluateDay(...) (T06)"]
+```text
+main(argc, argv) [T10]
+├── loadDailyStore(dataDir) [T04]
+│   ├── splitBycomma(line)
+│   ├── isValidDate(date)
+│   │   └── parseNonNegativeLong(text, result)
+│   └── parseNonNegativeLong(text, result)
+├── filterByStore(records, storeId) [T05]
+├── findDay(days, targetDate) [T05]
+│   └── binarySearchDay(days, targetDate, left, right)  [Đệ quy]
+├── printReport(days, idx) [T08 - dự kiến]
+│   ├── previousDay(days, idx) [T07]
+│   ├── computeKPI(d, conversion, hasConversion, target) [T07]
+│   └── evaluateDay(d) [T06]
+│       ├── checkInventory(d, alert)
+│       ├── checkConversion(d, alert)
+│       │   └── formatRate(value)
+│       ├── checkTarget(d, alert)
+│       │   └── formatRate(value)
+│       └── sortAlerts(alerts)  [Bubble Sort ổn định]
+├── printTrend(days) [T09 - dự kiến]
+│   ├── computeKPI(d, conversion, hasConversion, target) [T07]
+│   └── evaluateDay(d) [T06]
+└── printSummary(days) [T09 - dự kiến]
+    ├── computeKPI(d, conversion, hasConversion, target) [T07]
+    └── evaluateDay(d) [T06]
 ```
 
 ### 2.2. Bảng đặc tả chữ ký hàm trong [`src/main.cpp`](../src/main.cpp)

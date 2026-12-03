@@ -38,6 +38,26 @@ Toàn bộ sơ đồ khối (`.drawio.png`) và mã giả của các mô-đun c�
 | **T09** | `printTrend()`, `printSummary()` (`TREND`, `SUMMARY`) | Bảo | *(Dự kiến bổ sung `flowcharts/T09-trend-summary.md`)* | Dự kiến |
 | **T10** | `main()` – Điều phối tham số CLI & ghép luồng chính | Khôi | *(Dự kiến bổ sung `flowcharts/T10-main.md`)* | Dự kiến |
 
+### 1.3. Flowchart & Pseudocode tóm tắt của hàm lõi `evaluateDay()` (`T06`)
+
+*(Chi tiết đầy đủ 5 sơ đồ luật con và Bubble Sort xem tại [`flowcharts/T06-alerts.md`](flowcharts/T06-alerts.md))*
+
+![Flowchart hàm lõi evaluateDay](flowcharts/T06-evaluateDay.drawio.png)
+
+```text
+FUNCTION evaluateDay(d):
+    alerts <- empty vector<Alert>
+    Alert alert
+    IF checkInventory(d, alert) THEN      // Luật 1 [HIGH]: stockout_products > 3
+        alerts.push_back(alert)
+    IF checkConversion(d, alert) THEN     // Luật 2 [HIGH]: visitors > 0 AND conversion < 20%
+        alerts.push_back(alert)
+    IF checkTarget(d, alert) THEN         // Luật 3 [MEDIUM]: target < 80%
+        alerts.push_back(alert)
+    CALL sortAlerts(alerts)               // Bubble Sort ổn định: HIGH (3) trước MEDIUM (2)
+    RETURN alerts
+```
+
 ---
 
 ## 2. Sơ đồ cây gọi hàm dự kiến (Function Call Hierarchy)

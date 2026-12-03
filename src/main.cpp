@@ -19,6 +19,26 @@ struct Alert {
     string detail;
     string action;
 };
+DayRecord createDayRecord(const string& date, const string& store_id, int visitors, int orders, long long revenue, long long targer_revenue, int stockout_products){
+    DayRecord d;
+    d.date = date
+    d.store_id = store_id;
+    d.visitors = visitors;
+    d.orders = orders;
+    d.revenue = revenue;
+    d.target_revenue = target_revenue;
+    d.stockout_products = stockout_products;
+    return d;
+}
+Alert createAlert(int severity, const string& type, const string& detail, const string& action){
+    Alert a;
+    a.severity = severity;
+    a.type = type;
+    a.detail = detail;
+    a.action = action;
+    return a;
+}
+
 // === T04: loadDailyStore ===
 vector<string> splitBycomma(const string& line) {
     vector<string> cols;

@@ -98,13 +98,6 @@ vector<DayRecord> loadDailyStore(const string& dataDir) {
     return records;
 }
 
-struct Alert {
-    int severity;
-    string type;
-    string detail;
-    string action;
-};
-
 string formatRate(double value) {
     long long scaled = static_cast<long long>(value * 100.0 + 0.5);
     long long whole = scaled / 100;

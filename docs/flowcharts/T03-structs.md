@@ -1,6 +1,6 @@
-T03-struct Dayrecord, struct Alert, createDAyRecord, createAlert
-- Assignee: Hien (thuhiennguyen27108-ux)
-- Reviewer: Long ()
+T03-struct DayRecord, struct Alert, createDayRecord, createAlert
+- Assignee: Hien (thuhiennguyen27108-netizen)
+- Reviewer: Long (adamnguyen443-byte)
 - Source: src/main.cpp (// === T03: struct DayRecord, struct Alert ===)
 
 Input: the values ​​of one day (create DayRecord) or an Alert (create Alert)
@@ -31,8 +31,6 @@ STRUCT Alert
 END STRUCT
 FUNCTION createDayRecord(date, store_id, visitors, orders,
                          revenue, target_revenue, stockout_products)
-    READ date, store_id, visitors, orders,
-         revenue, target_revenue, stockout_products
     DECLARE d AS DayRecord
     SET d.date              = date
     SET d.store_id          = store_id
@@ -44,7 +42,6 @@ FUNCTION createDayRecord(date, store_id, visitors, orders,
     RETURN d
 END FUNCTION
 FUNCTION createAlert(severity, type, detail, action)
-    READ severity, type, detail, action
     DECLARE a AS Alert
     SET a.severity = severity
     SET a.type     = type

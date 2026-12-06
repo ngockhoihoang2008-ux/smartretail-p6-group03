@@ -1,0 +1,4 @@
+Warning at line 91: Invalid Numeric Value
+ 2026-08-31,S001,150,-3,50000000,100000000,1
+Warning at line 92: Invalid Numeric Value
+ 2026-08-31,S002,100,20,50000000,0,1

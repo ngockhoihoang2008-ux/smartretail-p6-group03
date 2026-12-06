@@ -28,3 +28,13 @@ Cách chạy: viết tạm một `main()` gọi `loadDailyStore("data/full")`, l
 | 7 | `createDayRecord` | Bản ghi thứ 2 do `loadDailyStore("data/sample")` (T04) đọc ra. **Nguồn:** `data/sample/daily_store.csv` dòng 3 | tạo lại bản ghi đúng `2026-08-21 S001`, visitors = 180, stockout = 5 | `2026-08-21 S001 visitors=180 stockout=5` ✅|
 
 Cách chạy: tạo file tạm `bin/test_t03.cpp` (thư mục `bin/` nằm trong `.gitignore`, không commit), `#define main p6_main` rồi `#include "../src/main.cpp"`, viết `main()` riêng gọi `createDayRecord()` / `createAlert()` và in từng trường; biên dịch bằng `g++ -std=c++17 -Wall -Wextra bin/test_t03.cpp -o bin/test_t03`, chạy `./bin/test_t03` từ thư mục gốc của repo.
+
+## T08: printReport
+
+| # | Trường hợp | Dữ liệu | Kết quả mong đợi | Kết quả chạy |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Báo cáo mẫu | `data/sample S001 2026-08-21` | Giống mục 6 đề bài | Giống ✅ |
+| 2 | Ngày đầu tiên, không có ngày trước | `data/sample S001 2026-08-20` | Không in `(previous ...)`, `Compared with : none (no earlier data)`, không crash | Đúng ✅ |
+| 3 | Ngày đang xét đóng cửa | `data/full S003 2026-08-15` | `Conversion Rate : n/a (previous 14.57%)` | Đúng ✅ |
+| 4 | Ngày trước đóng cửa | `data/full S003 2026-08-16` | `Conversion Rate : 22.80% (previous n/a)` | Đúng ✅ |
+| 5 | Không có cảnh báo | `data/full S002 2026-08-10` | `No alerts`, `No actions`, `Waiting for manager approval: 0` | Đúng ✅ |

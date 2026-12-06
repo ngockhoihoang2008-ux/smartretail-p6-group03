@@ -2,6 +2,7 @@
 #include <fstream>
 #include <string>
 #include <vector>
+#include <iomanip>
 using namespace std;
 
 // === T03: createDayRecord, createAlert ===
@@ -246,6 +247,108 @@ void computeKPI(const DayRecord& d, double& conversion, bool& hasConversion, dou
         conversion = 0;
     }
     target = d.revenue * 100.0 / d.target_revenue;
+}
+
+// === T08: printReport ===
+void printChange(double current, double previous) {
+    long long currentCents = static_cast<long long>(current * 100.0 + 0.5);
+    long long previousCents = static_cast<long long>(previous * 100.0 + 0.5);
+    long long diffCents = currentCents - previousCents;
+    cout << " (previous " << previous << "%, ";
+    if (diffCents > 0) {
+        cout << "up " << diffCents / 100.0 << " pts)";
+    } else if (diffCents < 0) {
+        cout << "down " << -diffCents / 100.0 << " pts)";
+    } else {
+        cout << "no change)";
+    }
+}
+
+void printReport(const vector<DayRecord>& days, int idx) {
+    const DayRecord& d = days[idx];
+    double conversion = 0, target = 0;
+    bool hasConversion = false;
+    computeKPI(d, conversion, hasConversion, target);
+
+    int prev = previousDay(days, idx);
+    double prevConversion = 0, prevTarget = 0;
+    bool prevHasConversion = false;
+    if (prev != -1) {
+        computeKPI(days[prev], prevConversion, prevHasConversion, prevTarget);
+    }
+
+    cout << fixed << setprecision(2);
+    cout << "DAILY STORE REPORT - " << d.store_id << " " << d.date << "\n";
+    cout << "--------------------------------\n";
+    cout << "Visitors: " << d.visitors << "   Orders: " << d.orders << "\n";
+
+    cout << "Conversion Rate    : ";
+    if (!hasConversion) {
+        cout << "n/a";
+        if (prev != -1) {
+            cout << " (previous ";
+            if (prevHasConversion) {
+                cout << prevConversion << "%";
+            } else {
+                cout << "n/a";
+            }
+            cout << ")";
+        }
+    } else {
+        cout << conversion << "%";
+        if (prev != -1) {
+            if (prevHasConversion) {
+                printChange(conversion, prevConversion);
+            } else {
+                cout << " (previous n/a)";
+            }
+        }
+    }
+    cout << "\n";
+
+    cout << "Revenue            : " << setprecision(1) << d.revenue / 1000000.0 << "M VND\n";
+    cout << setprecision(2);
+
+    cout << "Target Achievement : " << target << "%";
+    if (prev != -1) {
+        printChange(target, prevTarget);
+    }
+    cout << "\n";
+
+    cout << "Stock-out Products : " << d.stockout_products;
+    if (prev != -1) {
+        cout << " (previous " << days[prev].stockout_products << ")";
+    }
+    cout << "\n";
+
+    cout << "Compared with      : ";
+    if (prev != -1) {
+        cout << days[prev].date << "\n";
+    } else {
+        cout << "none (no earlier data)\n";
+    }
+
+    vector<Alert> alerts = evaluateDay(d);
+
+    cout << "\nALERTS\n";
+    if (alerts.empty()) {
+        cout << "No alerts\n";
+    }
+    for (size_t i = 0; i < alerts.size(); ++i) {
+        string level = (alerts[i].severity == 3) ? "[HIGH]" : "[MEDIUM]";
+        cout << left << setw(9) << level << setw(21) << alerts[i].type << alerts[i].detail << "\n";
+    }
+
+    cout << "\n" << left << setw(40) << "RECOMMENDED ACTIONS" << "Approval\n";
+    if (alerts.empty()) {
+        cout << "No actions\n";
+    }
+    for (size_t i = 0; i < alerts.size(); ++i) {
+        string line = to_string(i + 1) + ". " + alerts[i].action;
+        cout << left << setw(40) << line << "PENDING\n";
+    }
+    cout << right;
+    cout << "Waiting for manager approval: " << alerts.size() << "\n";
 }
 
 int main() {

@@ -9,6 +9,10 @@ Output: d (DayRecord) or a (Alert) da gan du cac truong
 1.Flowchart create DayRecord
 ![Flowchart T03 - createDayRecord](T03-createDayRecord.drawio.png)
 
+
+
+
+
 2.Flowchart create Alert
 ![Flowchart T03 - createAlert](T03-createAlert.drawio.png)
 

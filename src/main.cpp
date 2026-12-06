@@ -473,6 +473,44 @@ void printSummary(const vector<DayRecord>& days) {
     }
 }
 
-int main() {
+// === T10: main ===
+int main(int argc, char* argv[]) {
+    if (argc < 2 || argc > 4) {
+        cerr << "Usage: p6 <data_dir> [store_id] [date]" << endl;
+        return 1;
+    }
+
+    string dataDir = argv[1];
+    string storeId = (argc >= 3) ? argv[2] : "S001";
+    bool hasDateArg = (argc == 4);
+    string targetDate = hasDateArg ? argv[3] : "";
+
+    vector<DayRecord> records = loadDailyStore(dataDir);
+    if (records.empty()) {
+        cerr << "Error: No valid data found in " << dataDir << "/daily_store.csv" << endl;
+        return 1;
+    }
+
+    vector<DayRecord> days = filterByStore(records, storeId);
+    if (days.empty()) {
+        cerr << "Error: No data found for store " << storeId << endl;
+        return 1;
+    }
+
+    int idx = -1;
+    if (hasDateArg) {
+        idx = findDay(days, targetDate);
+        if (idx == -1) {
+            cerr << "Error: Date " << targetDate << " not found for store " << storeId << endl;
+            return 1;
+        }
+    } else {
+        idx = static_cast<int>(days.size()) - 1;
+    }
+
+    printReport(days, idx);
+    printTrend(days);
+    printSummary(days);
+
     return 0;
 }

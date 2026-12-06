@@ -1,0 +1,2 @@
+Warning at line 3: Invalid Numeric Value
+ 2026-08-21,S001,10,20,5,0,0

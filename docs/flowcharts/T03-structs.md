@@ -1,18 +1,19 @@
-T03-struct Dayrecord, struct Alert, createDAyRecord, createAlert
-- Assignee: Hien (thuhiennguyen27108-ux)
-- Reviewer: Long ()
-- Source: src/main.cpp (// === T03: struct DayRecord, struct Alert ===)
+# T03 – struct DayRecord, struct Alert, createDayRecord(), createAlert()
 
-Input: the values ​​of one day (create DayRecord) or an Alert (create Alert)
-Output: d (DayRecord) or a (Alert) da gan du cac truong
+- **Assignee:** Hiền (`thuhiennguyen27108-netizen`)
+- **Reviewer:** Long (`adamnguyen443-byte`)
+- **Source:** `src/main.cpp` (`// === T03: createDayRecord, createAlert ===`)
 
-1.Flowchart create DayRecord
+**Input:** các giá trị của 1 ngày (`createDayRecord`) hoặc của 1 cảnh báo (`createAlert`).
+**Output:** `d` (`DayRecord`) hoặc `a` (`Alert`) đã gán đủ các trường.
+
+## 1. Flowchart createDayRecord
 ![Flowchart T03 - createDayRecord](T03-createDayRecord.drawio.png)
 
-2.Flowchart create Alert
+## 2. Flowchart createAlert
 ![Flowchart T03 - createAlert](T03-createAlert.drawio.png)
 
-3.Pseudocode
+## 3. Pseudocode
 ```text
 STRUCT DayRecord
     date              : string

@@ -2,6 +2,7 @@
 #include <fstream>
 #include <string>
 #include <vector>
+#include <iomanip>
 using namespace std;
 
 // === T03: createDayRecord, createAlert ===
@@ -246,6 +247,128 @@ void computeKPI(const DayRecord& d, double& conversion, bool& hasConversion, dou
         conversion = 0;
     }
     target = d.revenue * 100.0 / d.target_revenue;
+}
+
+// === T09: printTrend & printSummary ===
+string buildAlertCode(const vector<Alert>& alerts) {
+    if (alerts.empty()) {
+        return "-";
+    }
+    string alertCode = "";
+    for (size_t k = 0; k < alerts.size(); ++k) {
+        if (alerts[k].severity == 3) {
+            alertCode += "H";
+        } else {
+            alertCode += "M";
+        }
+    }
+    return alertCode;
+}
+
+bool hasHighAlert(const vector<Alert>& alerts) {
+    for (size_t k = 0; k < alerts.size(); ++k) {
+        if (alerts[k].severity == 3) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void printTrend(const vector<DayRecord>& days) {
+    if (days.empty()) {
+        return;
+    }
+    cout << "\nTREND - " << days[0].store_id << " (" << days.size() << " days)\n";
+    cout << left << setw(13) << "Date" << setw(9) << "Conv"
+         << setw(9) << "Target" << setw(10) << "Stockout" << "Alerts\n";
+    for (size_t i = 0; i < days.size(); ++i) {
+        double conversion = 0.0;
+        bool hasConversion = false;
+        double target = 0.0;
+        computeKPI(days[i], conversion, hasConversion, target);
+        vector<Alert> alerts = evaluateDay(days[i]);
+        string alertCode = buildAlertCode(alerts);
+
+        if (hasConversion) {
+            cout << left << setw(13) << days[i].date
+                 << setw(9) << (formatRate(conversion) + "%")
+                 << setw(9) << (formatRate(target) + "%")
+                 << setw(10) << days[i].stockout_products
+                 << alertCode << "\n";
+        } else {
+            cout << left << setw(13) << days[i].date
+                 << setw(9) << "n/a"
+                 << setw(9) << (formatRate(target) + "%")
+                 << setw(10) << days[i].stockout_products
+                 << alertCode << "\n";
+        }
+    }
+    cout << right;
+}
+
+void printSummary(const vector<DayRecord>& days) {
+    if (days.empty()) {
+        return;
+    }
+    int n = static_cast<int>(days.size());
+    int highAlertDays = 0;
+
+    bool hasMinConv = false;
+    double minConv = 0.0;
+    string minConvDate = "";
+
+    int curStreak = 0;
+    int curStart = 0;
+    int bestStreak = 0;
+    int bestStart = 0;
+    int bestEnd = 0;
+
+    for (int i = 0; i < n; ++i) {
+        double conversion = 0.0;
+        bool hasConversion = false;
+        double target = 0.0;
+        computeKPI(days[i], conversion, hasConversion, target);
+        vector<Alert> alerts = evaluateDay(days[i]);
+
+        if (hasHighAlert(alerts)) {
+            highAlertDays++;
+        }
+
+        if (hasConversion && (!hasMinConv || conversion < minConv)) {
+            hasMinConv = true;
+            minConv = conversion;
+            minConvDate = days[i].date;
+        }
+
+        if (!alerts.empty()) {
+            if (curStreak == 0) {
+                curStart = i;
+            }
+            curStreak++;
+            if (curStreak > bestStreak) {
+                bestStreak = curStreak;
+                bestStart = curStart;
+                bestEnd = i;
+            }
+        } else {
+            curStreak = 0;
+        }
+    }
+
+    cout << "\nSUMMARY\n";
+    cout << "Days with HIGH alerts : " << highAlertDays << "/" << n << "\n";
+    if (hasMinConv) {
+        cout << "Lowest conversion     : " << minConvDate << " ("
+             << fixed << setprecision(2) << minConv << "%)\n";
+    } else {
+        cout << "Lowest conversion     : n/a\n";
+    }
+    if (bestStreak > 0) {
+        cout << "Longest alert streak  : " << bestStreak << " days ("
+             << days[bestStart].date << " -> " << days[bestEnd].date << ")\n";
+    } else {
+        cout << "Longest alert streak  : 0 days\n";
+    }
 }
 
 int main() {

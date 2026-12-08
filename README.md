@@ -56,7 +56,7 @@ Một số lệnh chạy kiểm thử khác:
 | T10 | Ghép luồng chính `main()` & kiểm tra tham số dòng lệnh | `main()` trong `src/main.cpp` | Khôi | Bảo | yes | #35 |
 | T11 | Bộ kiểm thử bắt buộc `TC01–TC07` & dữ liệu `expected/` | `tests/test_cases.md`, `tests/expected/` | Long | Hiền | not needed | #33 |
 | T12 | Tài liệu kiến trúc tổng thể, sơ đồ hàm & thuật toán | `docs/architecture.md` | Bảo | Khôi | not needed | #18 |
-| T13 | Thiết kế slide thuyết trình nhóm (tối đa 10 trang) | `docs/slides.pdf` | Hiền | Khôi | not needed | *(đang cập nhật)* |
+| T13 | Thiết kế slide thuyết trình nhóm (tối đa 10 trang) | `docs/slides.pdf` | Hiền | Khôi | not needed | #41 |
 
 
 ## 7. Khai báo AI và nguồn tham khảo

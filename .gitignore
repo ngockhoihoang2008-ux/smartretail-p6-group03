@@ -4,3 +4,4 @@ bin/
 a.out
 .vscode/
 .DS_Store
+approvals.csv

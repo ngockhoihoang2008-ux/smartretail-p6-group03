@@ -1,17 +1,17 @@
 # T04 - loadDailyStore(dataDir)
 
-- Assignee: Khoi (`ngockhoihoang2008-ux`)
-- Reviewer: Bao (`lngqb-1107`)
-- Source: `src/main.cpp` (`// === T04: loadDailyStore ===`)
+- Người thực hiện: Hoàng Ngọc Khôi (`ngockhoihoang2008-ux`)
+- Reviewer: Nguyễn Quốc Bảo (`lngqb-1107`)
+- Mã nguồn: `src/main.cpp` (`// === T04: loadDailyStore ===`)
 
-Input: `dataDir` (string, thu muc chua tep `daily_store.csv`).
-Output: `records` (`vector<DayRecord>`, danh sach cac dong hop le; cac dong loi bi bo qua va in canh bao kem `lineNumber` ra `cerr`).
+Input: `dataDir` (`string`, thư mục chứa tệp `daily_store.csv`).
+Output: `records` (`vector<DayRecord>`, danh sách các dòng hợp lệ; các dòng lỗi bị bỏ qua và in cảnh báo kèm số dòng `lineNumber` ra `cerr`).
 
-## 1. Flowchart luong doc va kiem loi CSV (`loadDailyStore`)
+## 1. Flowchart luồng đọc và kiểm lỗi CSV (`loadDailyStore`)
 
 ![Flowchart T04 - loadDailyStore](T04-loadDailyStore.drawio.png)
 
-## 2. Flowchart cac ham ho tro (`splitBycomma`, `parseNonNegativeLong`, `isValidDate`)
+## 2. Flowchart các hàm hỗ trợ (`splitBycomma`, `parseNonNegativeLong`, `isValidDate`)
 
 ![Flowchart T04 - Helpers](T04-helpers.drawio.png)
 
@@ -74,3 +74,8 @@ FUNCTION loadDailyStore(dataDir):
         records.push_back(rec)
     RETURN records
 ```
+
+## 4. Giả định & Giới hạn
+- Chương trình chỉ đọc duy nhất tệp `<dataDir>/daily_store.csv` ở chế độ chỉ đọc (`ifstream`), không đọc thêm tệp khác và không chỉnh sửa dữ liệu gốc trong `data/`.
+- `isValidDate()` kiểm tra khuôn dạng `YYYY-MM-DD` (10 ký tự), tháng `1..12` và ngày `1..31` theo phạm vi cơ bản.
+- Bắt buộc `target_revenue > 0` và các trường số còn lại là số nguyên không âm để đảm bảo phép tính KPI chia an toàn.

@@ -1,19 +1,19 @@
 # T05 - filterByStore(records, storeId) & findDay(days, targetDate)
 
-- Assignee: Khoi (`ngockhoihoang2008-ux`)
+- Người thực hiện: Hoàng Ngọc Khôi (`ngockhoihoang2008-ux`)
 - Reviewer: Long (`adamnguyen443-byte`)
-- Source: `src/main.cpp` (`// === T05: filterByStore & findDay ===`)
+- Mã nguồn: `src/main.cpp` (`// === T05: filterByStore & findDay ===`)
 
 Input / Output:
-- `filterByStore(records, storeId)`: nhan `records` (`vector<DayRecord>`) va `storeId` (`string`), tra ve `storeDays` (`vector<DayRecord>`) chi chua cac ban ghi cua cua hang do, da sap xep tang dan theo chuoi `date` (`YYYY-MM-DD`) bang Bubble Sort.
-- `binarySearchDay(days, targetDate, left, right)`: ham de quy tim kiem nhi phan theo `date` tren `days` da sap xep, tra ve vi tri `mid` hoac `-1` neu khong thay.
-- `findDay(days, targetDate)`: goi `binarySearchDay(days, targetDate, 0, days.size() - 1)` va tra ve vi tri cua ngay can tim hoac `-1`.
+- `filterByStore(records, storeId)`: nhận `records` (`vector<DayRecord>`) và `storeId` (`string`), trả về `storeDays` (`vector<DayRecord>`) chỉ chứa các bản ghi của cửa hàng đó, đã sắp xếp tăng dần theo chuỗi `date` (`YYYY-MM-DD`) bằng Bubble Sort.
+- `binarySearchDay(days, targetDate, left, right)`: hàm đệ quy tìm kiếm nhị phân theo `date` trên `days` đã sắp xếp, trả về vị trí `mid` hoặc `-1` nếu không tìm thấy.
+- `findDay(days, targetDate)`: gọi `binarySearchDay(days, targetDate, 0, days.size() - 1)` và trả về chỉ số của ngày cần tìm hoặc `-1`.
 
-## 1. Flowchart loc theo cua hang va sap xep ngay (`filterByStore`)
+## 1. Flowchart lọc theo cửa hàng và sắp xếp ngày (`filterByStore`)
 
 ![Flowchart T05 - filterByStore](T05-filterByStore.drawio.png)
 
-## 2. Flowchart tim kiem nhi phan de quy (`findDay` & `binarySearchDay`)
+## 2. Flowchart tìm kiếm nhị phân đệ quy (`findDay` & `binarySearchDay`)
 
 ![Flowchart T05 - findDay](T05-findDay.drawio.png)
 
@@ -48,6 +48,6 @@ FUNCTION findDay(days, targetDate):
     RETURN binarySearchDay(days, targetDate, 0, days.size() - 1)
 ```
 
-## 4. Gia dinh (Assumptions)
-- Moi cua hang (`store_id`) co toi da 1 ban ghi hop le cho moi ngay (`date`) trong `daily_store.csv` (da kiem tra tren toan bo `data/sample`, `data/full`, `data/edge/empty`, `data/edge/dirty`).
-- `filterByStore()` sap xep on dinh tang dan theo chuoi `YYYY-MM-DD`, va `binarySearchDay()` tim kiem nhi phan de quy O(log n) tren danh sach ngay duy nhat nay; tra ve `-1` khi danh sach rong hoac khong tim thay ngay.
+## 4. Giả định (Assumptions)
+- Mỗi cửa hàng (`store_id`) có tối đa 1 bản ghi hợp lệ cho mỗi ngày (`date`) trong `daily_store.csv` (đã kiểm tra trên toàn bộ `data/sample`, `data/full`, `data/edge/empty`, `data/edge/dirty`).
+- `filterByStore()` sắp xếp ổn định tăng dần theo chuỗi `YYYY-MM-DD`, và `binarySearchDay()` tìm kiếm nhị phân đệ quy $O(\log n)$ trên danh sách ngày duy nhất này; trả về `-1` khi danh sách rỗng hoặc không tìm thấy ngày.

@@ -1,19 +1,19 @@
 # T10 - main(argc, argv)
 
-- Assignee: Khoi (`ngockhoihoang2008-ux`)
-- Reviewer: Bao (`lngqb-1107`)
-- Source: `src/main.cpp` (`// === T10: main ===`)
+- Người thực hiện: Hoàng Ngọc Khôi (`ngockhoihoang2008-ux`)
+- Reviewer: Nguyễn Quốc Bảo (`lngqb-1107`)
+- Mã nguồn: `src/main.cpp` (`// === T10: main ===`)
 
 Input / Output:
-- Cu phap dong lenh: `p6 <data_dir> [store_id] [date]`
-  - `<data_dir>` (bat buoc): thu muc chua tep `daily_store.csv`.
-  - `[store_id]` (tuy chon): mac dinh `"S001"`.
-  - `[date]` (tuy chon): mac dinh ngay moi nhat co du lieu hop le cua cua hang (`days.size() - 1`).
-- Dau ra:
-  - In thong bao loi ro rang ra `cerr` va tra ve `1` neu sai so luong tham so, tep rong/khong co du lieu hop le, cua hang khong co du lieu, hoac khong tim thay ngay.
-  - Khi hop le, goi lan luot `printReport(days, idx)`, `printTrend(days)`, `printSummary(days)` va tra ve `0`.
+- Cú pháp dòng lệnh: `p6 <data_dir> [store_id] [date]`
+  - `<data_dir>` (bắt buộc): thư mục chứa tệp `daily_store.csv`.
+  - `[store_id]` (tùy chọn): mặc định `"S001"`.
+  - `[date]` (tùy chọn): mặc định ngày mới nhất có dữ liệu hợp lệ của cửa hàng (`days.size() - 1`).
+- Đầu ra:
+  - In thông báo lỗi rõ ràng ra `cerr` và trả về `1` nếu sai số lượng tham số, tệp rỗng/không có dữ liệu hợp lệ, cửa hàng không có dữ liệu, hoặc không tìm thấy ngày.
+  - Khi hợp lệ, gọi lần lượt `printReport(days, idx)`, `printTrend(days)`, `printSummary(days)` và trả về `0`.
 
-## 1. Flowchart luong chinh `main(argc, argv)`
+## 1. Flowchart luồng chính `main(argc, argv)`
 
 ![Flowchart T10 - main](T10-main.drawio.png)
 
@@ -71,7 +71,7 @@ FUNCTION main(argc, argv):
 END FUNCTION
 ```
 
-## 3. Gia dinh & Luu y
-- Luong chinh khong tu doc/ghi tep nao ngoai viec truyen `dataDir` cho `loadDailyStore(dataDir)` (T04) va khong tu danh dau `APPROVED`.
-- Khi `data/edge/empty` hoac file khong mo duoc, `loadDailyStore()` tra ve vector rong, `main()` in thong bao loi ra `cerr` va dung an toan (khong crash).
-- `main()` phu thuoc vao `printReport(days, idx)` (T08) va `printTrend(days)`, `printSummary(days)` (T09).
+## 3. Giả định & Lưu ý
+- Luồng chính không tự đọc/ghi tệp nào ngoài việc truyền `dataDir` cho `loadDailyStore(dataDir)` (`T04`) và không tự đánh dấu `APPROVED`.
+- Khi `data/edge/empty` hoặc tệp không mở được, `loadDailyStore()` trả về vector rỗng, `main()` in thông báo lỗi ra `cerr` và dừng an toàn (không crash).
+- `main()` tích hợp trọn vẹn các mô-đun `T04` (`loadDailyStore`), `T05` (`filterByStore`, `findDay`), `T08` (`printReport`) và `T09` (`printTrend`, `printSummary`) đã được merge trên `main`.

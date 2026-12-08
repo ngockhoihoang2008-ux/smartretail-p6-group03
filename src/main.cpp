@@ -249,6 +249,77 @@ void computeKPI(const DayRecord& d, double& conversion, bool& hasConversion, dou
     target = d.revenue * 100.0 / d.target_revenue;
 }
 
+// === T14: Extension --decide (approvals.csv) ===
+struct ApprovalRecord {
+    string action_key;
+    string decision;
+    string decided_by;
+};
+
+string makeActionKey(const string& date, const string& storeId, const string& alertType) {
+    return date + "|" + storeId + "|" + alertType;
+}
+
+vector<ApprovalRecord> loadApprovals(const string& filePath) {
+    vector<ApprovalRecord> approvals;
+    ifstream file(filePath);
+    if (!file.is_open()) {
+        return approvals;
+    }
+    string line;
+    int lineNumber = 0;
+    while (getline(file, line)) {
+        lineNumber++;
+        if (!line.empty() && line[line.size() - 1] == '\r') {
+            line = line.substr(0, line.size() - 1);
+        }
+        if (line.empty()) continue;
+        if (lineNumber == 1 && line == "action_key,decision,decided_by") continue;
+        vector<string> cols = splitBycomma(line);
+        if (cols.size() != 3 || cols[0].empty() ||
+            (cols[1] != "APPROVED" && cols[1] != "REJECTED") || cols[2].empty()) {
+            cerr << "Warning at " << filePath << " line " << lineNumber
+                 << ": Invalid approval record" << endl;
+            continue;
+        }
+        ApprovalRecord rec;
+        rec.action_key = cols[0];
+        rec.decision = cols[1];
+        rec.decided_by = cols[2];
+        approvals.push_back(rec);
+    }
+    return approvals;
+}
+
+int findApproval(const vector<ApprovalRecord>& approvals, const string& actionKey) {
+    for (int i = static_cast<int>(approvals.size()) - 1; i >= 0; --i) {
+        if (approvals[i].action_key == actionKey) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+bool appendApproval(const string& filePath, const ApprovalRecord& rec) {
+    bool hasContent = false;
+    ifstream checkFile(filePath);
+    if (checkFile.is_open() && checkFile.peek() != ifstream::traits_type::eof()) {
+        hasContent = true;
+    }
+    checkFile.close();
+
+    ofstream out(filePath, ios::app);
+    if (!out.is_open()) {
+        cerr << "Error: Cannot open " << filePath << " for writing" << endl;
+        return false;
+    }
+    if (!hasContent) {
+        out << "action_key,decision,decided_by\n";
+    }
+    out << rec.action_key << "," << rec.decision << "," << rec.decided_by << "\n";
+    return true;
+}
+
 // === T08: printReport ===
 void printChange(double current, double previous) {
     long long currentCents = static_cast<long long>(current * 100.0 + 0.5);
@@ -264,7 +335,7 @@ void printChange(double current, double previous) {
     }
 }
 
-void printReport(const vector<DayRecord>& days, int idx) {
+void printReport(const vector<DayRecord>& days, int idx, const vector<ApprovalRecord>& approvals = vector<ApprovalRecord>()) {
     const DayRecord& d = days[idx];
     double conversion = 0, target = 0;
     bool hasConversion = false;
@@ -343,12 +414,21 @@ void printReport(const vector<DayRecord>& days, int idx) {
     if (alerts.empty()) {
         cout << "No actions\n";
     }
+    int pendingCount = 0;
     for (size_t i = 0; i < alerts.size(); ++i) {
         string line = to_string(i + 1) + ". " + alerts[i].action;
-        cout << left << setw(40) << line << "PENDING\n";
+        string key = makeActionKey(d.date, d.store_id, alerts[i].type);
+        int appIdx = findApproval(approvals, key);
+        string status = "PENDING";
+        if (appIdx != -1) {
+            status = approvals[appIdx].decision + " (by " + approvals[appIdx].decided_by + ")";
+        } else {
+            pendingCount++;
+        }
+        cout << left << setw(40) << line << status << "\n";
     }
     cout << right;
-    cout << "Waiting for manager approval: " << alerts.size() << "\n";
+    cout << "Waiting for manager approval: " << pendingCount << "\n";
 }
 
 // === T09: printTrend & printSummary ===
@@ -475,14 +555,48 @@ void printSummary(const vector<DayRecord>& days) {
 
 // === T10: main ===
 int main(int argc, char* argv[]) {
-    if (argc < 2 || argc > 4) {
-        cerr << "Usage: p6 <data_dir> [store_id] [date]" << endl;
+    int decidePos = argc;
+    for (int i = 1; i < argc; ++i) {
+        if (string(argv[i]) == "--decide") {
+            decidePos = i;
+            break;
+        }
+    }
+
+    int posCount = decidePos - 1;
+    if (posCount < 1 || posCount > 3) {
+        cerr << "Usage: p6 <data_dir> [store_id] [date] [--decide <number> APPROVED|REJECTED <approver>]" << endl;
         return 1;
     }
 
+    bool hasDecide = (decidePos < argc);
+    long long actionNum = 0;
+    string decisionStr = "";
+    string approverStr = "";
+    if (hasDecide) {
+        if (argc - decidePos != 4) {
+            cerr << "Usage: p6 <data_dir> [store_id] [date] [--decide <number> APPROVED|REJECTED <approver>]" << endl;
+            return 1;
+        }
+        if (!parseNonNegativeLong(argv[decidePos + 1], actionNum) || actionNum < 1) {
+            cerr << "Error: Invalid action number for --decide" << endl;
+            return 1;
+        }
+        decisionStr = argv[decidePos + 2];
+        if (decisionStr != "APPROVED" && decisionStr != "REJECTED") {
+            cerr << "Error: Decision must be APPROVED or REJECTED" << endl;
+            return 1;
+        }
+        approverStr = argv[decidePos + 3];
+        if (approverStr.empty() || approverStr.find(',') != string::npos) {
+            cerr << "Error: Invalid approver name" << endl;
+            return 1;
+        }
+    }
+
     string dataDir = argv[1];
-    string storeId = (argc >= 3) ? argv[2] : "S001";
-    bool hasDateArg = (argc == 4);
+    string storeId = (posCount >= 2) ? argv[2] : "S001";
+    bool hasDateArg = (posCount == 3);
     string targetDate = hasDateArg ? argv[3] : "";
 
     vector<DayRecord> records = loadDailyStore(dataDir);
@@ -508,7 +622,33 @@ int main(int argc, char* argv[]) {
         idx = static_cast<int>(days.size()) - 1;
     }
 
-    printReport(days, idx);
+    const string approvalsPath = "approvals.csv";
+    vector<ApprovalRecord> approvals = loadApprovals(approvalsPath);
+
+    if (hasDecide) {
+        vector<Alert> dayAlerts = evaluateDay(days[idx]);
+        if (dayAlerts.empty()) {
+            cerr << "Error: No alerts to decide for " << days[idx].store_id
+                 << " on " << days[idx].date << endl;
+            return 1;
+        }
+        if (actionNum > static_cast<long long>(dayAlerts.size())) {
+            cerr << "Error: Action number " << actionNum
+                 << " out of range (1.." << dayAlerts.size() << ")" << endl;
+            return 1;
+        }
+        ApprovalRecord rec;
+        rec.action_key = makeActionKey(days[idx].date, days[idx].store_id,
+                                       dayAlerts[actionNum - 1].type);
+        rec.decision = decisionStr;
+        rec.decided_by = approverStr;
+        if (!appendApproval(approvalsPath, rec)) {
+            return 1;
+        }
+        approvals.push_back(rec);
+    }
+
+    printReport(days, idx, approvals);
     printTrend(days);
     printSummary(days);
 
